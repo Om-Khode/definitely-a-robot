@@ -1,4 +1,3 @@
-import { COLS, ROWS } from '../sim.js';
 import { INK, CREAM, RED } from './pen.js';
 import { drawSnack } from './snacks.js';
 
@@ -54,18 +53,18 @@ function tie(p, x, top, sway) {
 }
 
 /** Everything behind the crowd. p draws floor-sized things, w draws wall-sized things. */
-export function drawRoom(p, w, S, { W, ox, oy, v, ey, days, sway }) {
-  const { c, u } = p, middle = W / 2, late = S.eaten / S.need, used = S.shift.rules.length;
+export function drawRoom(p, w, S, { W, ox, oy, v, k, ey, days, sway }) {
+  const { c, u } = p, { cols, rows } = S, middle = W / 2, late = S.eaten / S.need, used = S.shift.rules.length;
   c.fillStyle = '#e8938a'; c.fillRect(0, oy - 0.34 * v, W, 0.34 * v);
   c.fillStyle = '#fbd9c9'; c.fillRect(0, oy - 0.4 * v, W, 0.07 * v);
-  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { c.fillStyle = (x + y) % 2 ? '#a5d3bc' : '#98c8b1'; c.fillRect(ox + x * u, oy + y * v, u + 0.6, v + 0.6); }
-  wallThings.days(w, middle - 6.25 * u, ey, { days: S.caught ? 0 : days });
-  wallThings.window(w, middle + 6.25 * u, ey, { late });
-  if (used === 1) wallThings.no(w, middle + POSTERS[0][1] * u, ey);
-  if (used < 3) wallThings.bob(w, middle + POSTERS[1][1] * u, ey);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { c.fillStyle = (x + y) % 2 ? '#a5d3bc' : '#98c8b1'; c.fillRect(ox + x * u, oy + y * v, u + 0.6, v + 0.6); }
+  wallThings.days(w, middle - 6.25 * k, ey, { days: S.caught ? 0 : days });
+  wallThings.window(w, middle + 6.25 * k, ey, { late });
+  if (used === 1) wallThings.no(w, middle + POSTERS[0][1] * k, ey);
+  if (used < 3) wallThings.bob(w, middle + POSTERS[1][1] * k, ey);
   tie(w, middle, ey + 0.72 * w.u, sway);
 
-  const X = ox + COLS * u, Y = oy + S.door.y * v, mat = ox + S.door.x * u;
+  const X = ox + cols * u, Y = oy + S.door.y * v, mat = ox + S.door.x * u;
   p.box(mat + 0.1 * u, Y + 0.16 * v, 0.84 * u, 0.7 * v, 0.06 * u).fill('#7fb59c');
   p.box(X - 0.04 * u, Y - 0.55 * v, 0.34 * u, 1.5 * v, 0).inked(S.open ? '#ffe27a' : '#e8938a', 0.05);
   p.dot(X + 0.06 * u, Y + 0.2 * v, 0.05 * u).fill(INK);

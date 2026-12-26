@@ -1,10 +1,10 @@
-// node test/measure.js [careful sloppy novice reckless] : how hard is each day for different players?
+// node test/measure.js [tall] [careful sloppy novice reckless] : how hard is each day for different players?
 import { weekShift, dailyShift, REACTIONS } from '../src/shifts.js';
 import { play } from './pretend.js';
 const kinds = { careful: {}, sloppy: { clumsy: 0.08 }, novice: { clumsy: 0.14 }, reckless: { reckless: true } }, N = 300;
-const only = process.argv.slice(2);
+const args = process.argv.slice(2), shape = args.includes('tall') ? 'tall' : 'wide', only = args.filter(a => a !== 'tall');
 for (const [who, how] of Object.entries(kinds).filter(([k]) => !only.length || only.includes(k))) for (let day = 0; day < 6; day++) {
-  const runs = Array.from({ length: N }, (_, i) => play(day < 5 ? weekShift(day, i) : dailyShift(i + 1), i * 97 + 5, how));
+  const runs = Array.from({ length: N }, (_, i) => play(day < 5 ? weekShift(day, i) : dailyShift(i + 1), i * 97 + 5, { ...how, shape }));
   const won = runs.filter(r => r.won), why = {};
   for (const r of runs) if (!r.won) { const k = r.caught ? r.caught.react || r.caught.why : 'stuck'; why[k] = (why[k] || 0) + 1; }
   const learned = runs.flatMap(r => Object.keys(r.shown).map(s => r.known[s] || 'untested')), share = k => Math.round((100 * learned.filter(x => x === k).length) / learned.length);

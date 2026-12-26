@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSim, COLS, ROWS } from '../src/sim.js';
+import { createSim } from '../src/sim.js';
 import { weekShift, dailyShift, REACTIONS } from '../src/shifts.js';
 
 const LEFT = 3, RIGHT = 1;
@@ -99,8 +99,8 @@ test('robots stay on the floor and never share a square', () => {
       sim.glide(sim.S.beat); sim.tick(-1); sim.S.caught = null; sim.S.stare = 0;
       const seen = new Set();
       for (const r of sim.S.robots) {
-        assert.ok(r.x >= 0 && r.y >= 0 && r.x < COLS && r.y < ROWS && !sim.solid(r.x, r.y));
-        assert.ok(!seen.has(r.y * COLS + r.x)); seen.add(r.y * COLS + r.x);
+        assert.ok(r.x >= 0 && r.y >= 0 && r.x < sim.S.cols && r.y < sim.S.rows && !sim.solid(r.x, r.y));
+        assert.ok(!seen.has(r.y * 99 + r.x)); seen.add(r.y * 99 + r.x);
       }
     }
   }
@@ -108,7 +108,7 @@ test('robots stay on the floor and never share a square', () => {
 
 test('robots do what the sign says', () => {
   const run = (react, look, beats = 6) => { let good = 0, all = 0; for (let n = 0; n < 30; n++) { const sim = createSim({ ...dailyShift(3), rules: [{ sign: 'bell', react, dir: LEFT }] }, n); for (let i = 0; i < 5; i++) sim.tick(-1); sim.S.caught = null; sim.S.shown.bell = 1; sim.startSign('bell'); const from = sim.S.robots.map(r => ({ ...r })); for (let i = 0; i < beats; i++) { sim.S.stare = 0; sim.tick(-1); sim.S.caught = null; } sim.S.robots.forEach((r, i) => { all++; good += look(r, from[i], sim) ? 1 : 0; }); } return good / all; };
-  assert.ok(run('wall', r => r.x === 0 || r.y === 0 || r.x === COLS - 1 || r.y === ROWS - 1) > .85, 'most robots reach the wall');
+  assert.ok(run('wall', r => r.x === 0 || r.y === 0 || r.x === 12 || r.y === 7) > .85, 'most robots reach the wall');
   assert.ok(run('buddy', (r, _, s) => [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([a, b]) => s.robotAt(r.x + a, r.y + b))) > .85, 'most robots find a buddy');
   assert.ok(run('march', r => r.dir === LEFT, 4) > .95, 'robots march left');
 });
@@ -117,5 +117,15 @@ test('food is never put where furniture hides it', () => {
   for (let n = 1; n < 200; n++) {
     const { S } = createSim(dailyShift(n), n);
     for (const s of S.snacks) assert.ok(!S.furniture.some(f => f.x === s.x && f.y === s.y + 1));
+  }
+});
+
+test('the tall floor has as much room as the wide one, with everything on it', () => {
+  const wide = createSim(dailyShift(1), 1).S;
+  for (let n = 1; n < 100; n++) {
+    const sim = createSim(dailyShift(n), n, 'tall'), { S, me } = sim;
+    assert.equal(S.cols * S.rows, wide.cols * wide.rows);
+    assert.equal(S.robots.length, wide.robots.length);
+    for (const thing of [me, S.door, S.light, ...S.robots, ...S.snacks]) assert.ok(!sim.solid(thing.x, thing.y), JSON.stringify(thing));
   }
 });

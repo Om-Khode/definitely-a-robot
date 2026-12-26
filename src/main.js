@@ -18,6 +18,9 @@ const save = makeSave(() => localStorage), RECORD = 214;
 let data = save.load();
 const keep = change => { data = { ...data, ...change }; save.store(data); };
 
+/** A phone held upright gets the floor standing up. Chosen when a try starts, so turning the phone never moves the walls. */
+const shape = () => (innerWidth < 700 && innerHeight > innerWidth ? 'tall' : 'wide');
+const resize = () => { const room = $('stage').getBoundingClientRect(); floor.size(sim.S, room.width, room.height); };
 /** What lasts longer than one try. week: day, seed, known, caught, snacks, since. daily: day (its number), boxes, known, done. */
 let run, shift, sim;
 /** demo: robots at work behind the title card. play: your turn. rest: a card is up and the floor waits. */
@@ -36,9 +39,9 @@ const hands = makeHands({
 const newWeek = () => ({ mode: 'week', day: 0, seed: (Math.random() * 1e6) | 0, known: {}, caught: 0, snacks: 0, since: RECORD });
 function load() {
   shift = run.mode === 'daily' ? dailyShift(run.day) : weekShift(run.day, run.seed);
-  sim = createSim(shift, (Math.random() * 2 ** 31) | 0);
+  sim = createSim(shift, (Math.random() * 2 ** 31) | 0, shape());
   sim.S.known = run.known; // rules worked out before a lost try stay worked out, because they stay true
-  floor.clear(); bar.lay(shift, run); after = 0; waiting = null;
+  floor.clear(); bar.lay(shift, run); resize(); after = 0; waiting = null;
 }
 function begin() { cards.hide(); hands.letGo(); document.body.dataset.at = 'work'; mode = 'play'; beatLeft = 0; last = performance.now(); }
 /** Puts a shift on the floor and shows its card first, if it has one. */
@@ -163,9 +166,8 @@ function frame(now) {
 const labelMute = () => { $('mute').textContent = data.quiet ? 'Unmute' : 'Mute'; };
 $('mute').onclick = e => { keep({ quiet: !data.quiet }); sound.quiet(data.quiet); sound.wake(); labelMute(); e.currentTarget.blur(); };
 $('menu').onclick = title;
-const resize = () => floor.size($('bar').offsetHeight);
-addEventListener('resize', resize);
+addEventListener('resize', () => { if (mode === 'demo' && (sim.S.rows > sim.S.cols) !== (shape() === 'tall')) title(); else resize(); });
 Promise.all([document.fonts.load("20px 'Bagel Fat One'"), document.fonts.load("20px 'Nanum Pen Script'")]).finally(() => {
-  sound.quiet(data.quiet); labelMute(); title(); resize(); requestAnimationFrame(frame);
+  sound.quiet(data.quiet); labelMute(); title(); requestAnimationFrame(frame);
   if (import.meta.env.DEV) window.robot = { get sim() { return sim; }, get run() { return run; }, get data() { return data; }, openDay, startDaily, startWeek, begin, load, title };
 });

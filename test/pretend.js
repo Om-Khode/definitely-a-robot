@@ -1,16 +1,16 @@
-import { createSim, DIRS, COLS } from '../src/sim.js';
+import { createSim, DIRS } from '../src/sim.js';
 import { makeRandom } from '../src/random.js';
 
 const back = d => (d + 2) % 4;
 /** First step of a shortest way to a square that passes goal(x, y), or -1. Goes round robots, or past them if there is no way round. */
 const way = (sim, goal) => { const round = search(sim, goal, true); return round < 0 ? search(sim, goal, false) : round; };
 function search(sim, goal, round) {
-  const { me, S } = sim, queue = [[me.x, me.y, -1, 0]], seen = new Set([me.y * COLS + me.x]);
+  const { me, S } = sim, queue = [[me.x, me.y, -1, 0]], seen = new Set([me.y * 99 + me.x]);
   if (goal(me.x, me.y)) return -1;
   while (queue.length) {
     const [x, y, first, n] = queue.shift();
     for (let d = 0; d < 4; d++) {
-      const a = x + DIRS[d][0], b = y + DIRS[d][1], key = b * COLS + a;
+      const a = x + DIRS[d][0], b = y + DIRS[d][1], key = b * 99 + a;
       if (sim.solid(a, b) || seen.has(key) || (round && n < 2 && sim.robotAt(a, b))) continue;
       if (goal(a, b)) return first < 0 ? d : first;
       seen.add(key);
@@ -25,8 +25,8 @@ function search(sim, goal, round) {
  * clumsy: chance per beat of reacting late or doing something silly. It also sees the light one beat late.
  * reckless: goes for the food and never looks up.
  */
-export function play(shift, seed, { clumsy = 0, reckless = false } = {}) {
-  const sim = createSim(shift, seed), { S, me } = sim, random = makeRandom(seed * 31 + 7);
+export function play(shift, seed, { clumsy = 0, reckless = false, shape } = {}) {
+  const sim = createSim(shift, seed, shape), { S, me } = sim, random = makeRandom(seed * 31 + 7);
   const slips = () => clumsy > 0 && random() < clumsy;
   let was = { x: 99, y: 99, sign: null }, beats = 0, last = -1;
   for (; beats < 900 && !S.caught && !S.won; beats++) {

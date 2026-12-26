@@ -1,31 +1,37 @@
 import { makeRandom, pick } from './random.js';
 
 /** The rules of the floor. Knows nothing about pictures, sound or real time. */
-export const COLS = 13, ROWS = 8;
 /** 0 up, 1 right, 2 down, 3 left */
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-/** Office furniture nobody can walk through. Quiet days have less of it. */
-const FURNITURE = [[3, 2, 'desk'], [6, 5, 'plant'], [9, 2, 'desk'], [9, 6, 'cabinet'], [4, 6, 'cooler']];
+/**
+ * The same amount of floor, lying down for a computer or standing up for a phone.
+ * furniture: things nobody can walk through. Quiet days have less of it.
+ */
+const FLOORS = {
+  wide: { cols: 13, rows: 8, start: [1, 4], door: [12, 4], light: [11, 1], furniture: [[3, 2, 'desk'], [6, 5, 'plant'], [9, 2, 'desk'], [9, 6, 'cabinet'], [4, 6, 'cooler']] },
+  tall: { cols: 8, rows: 13, start: [1, 10], door: [7, 6], light: [6, 1], furniture: [[2, 3, 'desk'], [5, 6, 'plant'], [2, 8, 'desk'], [5, 10, 'cabinet'], [6, 3, 'cooler']] },
+};
 const SNACKS = ['donut', 'coffee', 'sandwich', 'apple', 'icecream'];
 const BITES = 4, STARE = 8, MERCY = 2;
 /** Beats of each reaction that count in the light. Everything before them is time to notice. */
 const COUNTS = { freeze: [2, 5], march: [2, 5], dance: [2, 5], spin: [4, 4], wall: [5, 6], buddy: [5, 6] };
 
-export function createSim(shift, seed) {
+export function createSim(shift, seed, shape = 'wide') {
+  const { cols, rows, start, door, light, furniture } = FLOORS[shape];
   const random = makeRandom(seed), schedule = makeRandom(seed ^ 0x5bd1e995);
   const S = {
-    shift, beat: shift.beat, clock: 0, tick: 0, events: [],
+    shift, cols, rows, beat: shift.beat, clock: 0, tick: 0, events: [],
     furniture: [], snacks: [], robots: [], eaten: 0, need: shift.need, open: false, won: false, caught: null,
     sign: null, shown: {}, known: {}, stare: 0, grace: 0, hunger: 1, away: false,
-    door: { x: COLS - 1, y: 4 },
-    light: { x: 11, y: 1, tx: 11, ty: 1, wait: 1.5, r: shift.radius },
+    door: { x: door[0], y: door[1] },
+    light: { x: light[0], y: light[1], tx: light[0], ty: light[1], wait: 1.5, r: shift.radius },
   };
-  const me = S.me = { x: 1, y: 4, fx: 1, fy: 4, movedAt: -9, dir: 1, act: 'still', d: -1, still: 0, litAct: false, spunAt: -99, spinT: -9, bumpT: -9, bumpD: 0 };
+  const me = S.me = { x: start[0], y: start[1], fx: start[0], fy: start[1], movedAt: -9, dir: 1, act: 'still', d: -1, still: 0, litAct: false, spunAt: -99, spinT: -9, bumpT: -9, bumpD: 0 };
   let nextAt = 6, asked = 0;
 
   const emit = (type, more) => S.events.push({ type, ...more });
-  const inside = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS;
-  const onEdge = (x, y) => x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1;
+  const inside = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows;
+  const onEdge = (x, y) => x === 0 || y === 0 || x === cols - 1 || y === rows - 1;
   const solid = (x, y) => !inside(x, y) || S.furniture.some(c => c.x === x && c.y === y);
   const robotAt = (x, y) => S.robots.find(r => r.x === x && r.y === y);
   const snackAt = (x, y) => S.snacks.find(s => s.x === x && s.y === y);
@@ -44,7 +50,7 @@ export function createSim(shift, seed) {
   function putSnack() {
     if (S.need - S.eaten - S.snacks.length <= 0 || S.snacks.length >= 2) return;
     for (let i = 0; i < 300; i++) {
-      const x = Math.floor(random() * COLS), y = Math.floor(random() * ROWS);
+      const x = Math.floor(random() * cols), y = Math.floor(random() * rows);
       const hidden = S.furniture.some(f => f.x === x && f.y === y + 1);
       if (hidden || !free(x, y) || Math.hypot(x - me.x, y - me.y) < 3 || S.snacks.some(s => Math.hypot(s.x - x, s.y - y) < 4)) continue;
       S.snacks.push({ x, y, kind: pick(SNACKS, random), left: BITES, born: S.clock });
@@ -56,12 +62,12 @@ export function createSim(shift, seed) {
   function aim() {
     const L = S.light;
     if (random() < shift.near) { L.tx = me.x + (random() - 0.5) * 5; L.ty = me.y + (random() - 0.5) * 4; }
-    else { L.tx = random() * (COLS - 1); L.ty = random() * (ROWS - 1); }
-    L.tx = Math.min(COLS - 1, Math.max(0, L.tx));
-    L.ty = Math.min(ROWS - 1, Math.max(0, L.ty));
+    else { L.tx = random() * (cols - 1); L.ty = random() * (rows - 1); }
+    L.tx = Math.min(cols - 1, Math.max(0, L.tx));
+    L.ty = Math.min(rows - 1, Math.max(0, L.ty));
   }
   function lookAt(x, y) { Object.assign(S.light, { tx: x, ty: y, wait: 0 }); }
-  const lookAway = () => lookAt(me.x < COLS / 2 ? COLS - 1 : 0, me.y < ROWS / 2 ? ROWS - 1 : 0);
+  const lookAway = () => lookAt(me.x < cols / 2 ? cols - 1 : 0, me.y < rows / 2 ? rows - 1 : 0);
 
   function glide(dt) {
     S.clock += dt;
@@ -244,7 +250,7 @@ export function createSim(shift, seed) {
       if (react === 'spin' && sign.beat === 1 + r.lag) { r.spinT = S.clock; continue; }
       if (react === 'wall') {
         if (onEdge(r.x, r.y)) { r.hold = true; continue; }
-        const gaps = [r.y, COLS - 1 - r.x, ROWS - 1 - r.y, r.x];
+        const gaps = [r.y, cols - 1 - r.x, rows - 1 - r.y, r.x];
         goTowards(r, [0, 1, 2, 3].sort((a, b) => gaps[a] - gaps[b]));
       } else if (react === 'buddy') {
         if (hasBuddy(r.x, r.y, r)) { r.hold = true; continue; }
@@ -262,7 +268,7 @@ export function createSim(shift, seed) {
     if (S.caught) return;
     S.tick++;
     if (S.grace > 0) S.grace--;
-    if (S.stare > 0 && --S.stare === 0) { emit('relax'); lookAt((me.x + COLS / 2) % COLS, (me.y + ROWS / 2) % ROWS); }
+    if (S.stare > 0 && --S.stare === 0) { emit('relax'); lookAt((me.x + cols / 2) % cols, (me.y + rows / 2) % rows); }
     runSigns();
     S.hunger -= 0.0105;
     if (S.hunger <= 0) { S.hunger = 0.35; emit('rumble'); if (!S.stare && !S.away) slip({ why: 'rumble' }); }
@@ -271,10 +277,10 @@ export function createSim(shift, seed) {
     if (held >= 0) step(held);
   }
 
-  for (const [x, y, kind] of FURNITURE.slice(0, Math.min(5, 3 + Math.floor((shift.robots - 12) / 2)))) S.furniture.push({ x, y, kind });
+  for (const [x, y, kind] of furniture.slice(0, Math.min(5, 3 + Math.floor((shift.robots - 12) / 2)))) S.furniture.push({ x, y, kind });
   while (S.robots.length < shift.robots) {
-    const x = Math.floor(random() * COLS), y = Math.floor(random() * ROWS);
-    if (free(x, y) && Math.hypot(x - 1, y - 4) > 1.5) addRobot(x, y);
+    const x = Math.floor(random() * cols), y = Math.floor(random() * rows);
+    if (free(x, y) && Math.hypot(x - me.x, y - me.y) > 1.5) addRobot(x, y);
   }
   putSnack();
   putSnack();

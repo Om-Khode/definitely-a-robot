@@ -63,7 +63,8 @@ export function drawYou(p, S, spot, { eating, gone, calm }) {
   const { u: s } = p, me = S.me, t = S.clock, at = whereIs(me, S), bump = (t - me.bumpT) / 0.2;
   const push = bump > 0 && bump < 1 ? Math.sin(bump * Math.PI) * 0.16 : 0, [bx, by] = DIRS[me.bumpD];
   const [X0, Y] = spot(at.x + bx * push, at.y + by * push);
-  p.oval(X0, Y, 0.34 * s, 0.13 * s).fill('rgba(38,48,74,.3)');
+  if (!S.caught) p.oval(X0, Y, 0.4 * s, 0.16 * s).inked('rgba(255,226,122,.45)', 0.045).line(0.045, '#ffe27a');
+  p.oval(X0, Y, 0.31 * s, 0.11 * s).fill('rgba(38,48,74,.3)');
   if (S.caught) { drawHuman(p, X0, Y, t, gone); return; }
   const spinning = t - me.spinT < S.beat * 0.8, scared = S.stare > 0, X = X0 + (scared ? Math.sin(t * 34) * 0.012 * s : 0);
   let d = eating ? 2 : me.dir;

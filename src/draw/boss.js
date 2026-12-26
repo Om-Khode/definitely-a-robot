@@ -1,16 +1,15 @@
-import { COLS, ROWS } from '../sim.js';
 import { INK, CREAM, RED } from './pen.js';
 
 /** The searchlight: a dim floor, a bright patch and the beam from the screen. (X, Y) is the middle of the patch. */
 export function drawLight(p, S, { X, Y, ex, ey, ox, oy, v, W, H, hot }) {
-  const { c, u } = p, { r } = S.light, ring = more => c.ellipse(X, Y, (r + more) * u, (r + more) * v, 0, 0, 7), all = () => { c.beginPath(); c.rect(ox, oy, COLS * u, ROWS * v); };
+  const { c, u } = p, { r } = S.light, { cols, rows } = S, ring = more => c.ellipse(X, Y, (r + more) * u, (r + more) * v, 0, 0, 7), all = () => { c.beginPath(); c.rect(ox, oy, cols * u, rows * v); };
   for (const more of [0, 0.1, 0.2]) { c.save(); all(); c.clip(); all(); ring(more); c.fillStyle = 'rgba(30,38,72,.125)'; c.fill('evenodd'); c.restore(); }
-  c.save(); c.beginPath(); c.rect(0, 0, W, oy + ROWS * v); c.clip();
+  c.save(); c.beginPath(); c.rect(0, 0, W, oy + rows * v); c.clip();
   c.fillStyle = S.caught ? 'rgba(230,40,40,.3)' : hot ? 'rgba(255,150,50,.24)' : 'rgba(255,238,150,.17)';
   c.beginPath(); ring(0); c.fill(); c.beginPath(); c.rect(0, 0, W, H); ring(0); c.clip('evenodd');
   const a = Math.atan2(Y - ey, X - ex), px = -Math.sin(a), py = Math.cos(a);
   c.beginPath(); c.moveTo(ex + px * 0.2 * u, ey + py * 0.2 * u); c.lineTo(X + px * r * u * 0.97, Y + py * r * v * 0.97); c.lineTo(X - px * r * u * 0.97, Y - py * r * v * 0.97); c.lineTo(ex - px * 0.2 * u, ey - py * 0.2 * u); c.fill(); c.restore();
-  c.save(); c.beginPath(); c.rect(0, 0, W, oy + ROWS * v + 2); c.clip(); c.beginPath(); ring(0); p.line(0.05, S.caught ? RED : hot ? '#ff9a3c' : 'rgba(255,246,196,.8)'); c.restore();
+  c.save(); c.beginPath(); c.rect(0, 0, W, oy + rows * v + 2); c.clip(); c.beginPath(); ring(0); p.line(0.05, S.caught ? RED : hot ? '#ff9a3c' : 'rgba(255,246,196,.8)'); c.restore();
 }
 
 /** The boss: one big eye on a screen. glare runs from 0 (bored) to 1 (furious). */
