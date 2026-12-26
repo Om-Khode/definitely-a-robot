@@ -1,0 +1,22 @@
+{
+  "name": "definitely-a-robot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Your company replaced everyone with robots. You still need the salary, so you wear a cardboard box. A browser game.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "try": "node tools/one-file.mjs",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^6.0.0",
+    "@fontsource/bagel-fat-one": "^6.0.0",
+    "@fontsource/nanum-pen-script": "^6.0.0"
+  }
+}

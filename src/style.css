@@ -1,0 +1,108 @@
+:root { --wall: #f0a59c; --shade: #d98479; --ink: #26304a; --cream: #fff3dc; --red: #d8332f; --note: #ffe27a; --purple: #7a4fd0; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--wall); color: var(--ink); font: 500 1.05rem/1.45 'Familjen Grotesk Variable', system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+canvas { display: block; }
+i { font-style: normal; }
+
+/* under the floor. Heights are fixed so a new note never makes the floor jump. */
+.bar { height: 6.4rem; width: 100%; display: flex; gap: 1.4rem; align-items: center; justify-content: center; padding: 0 1rem; }
+[data-at='title'] .bar { visibility: hidden; }
+.now { display: flex; gap: 1.2rem; align-items: center; flex: none; }
+.day { font: 1.6rem/1 'Bagel Fat One'; white-space: nowrap; }
+.plates, .boxes { display: flex; gap: .2rem; }
+.boxes:empty { display: none; }
+.boxes i { width: 1.5rem; height: 1.3rem; background: #d9a86b; border: 3px solid var(--ink); border-radius: 2px; }
+.boxes .gone { background: none; border-style: dashed; opacity: .45; }
+.plates > * { width: 2.3rem; height: 2.3rem; }
+.plates i { border-radius: 50%; background: rgba(255, 243, 220, .45); box-shadow: inset 0 0 0 3px rgba(38, 48, 74, .35); }
+.tummy { display: flex; align-items: center; gap: .5rem; font-weight: 700; }
+.tummy i { display: block; width: 5.5rem; height: 1rem; border: 3px solid var(--ink); border-radius: 1rem; overflow: hidden; background: var(--cream); }
+.tummy b { display: block; height: 100%; background: #e58b2c; transform-origin: left; }
+.tummy.low b { background: var(--red); }
+.tummy.low span { color: #8f1512; }
+.notes { display: flex; gap: .6rem; min-width: 0; }
+.note { display: flex; align-items: center; gap: .35rem; min-height: 3.4rem; background: var(--note); font: 1.35rem/1 'Nanum Pen Script'; padding: .35rem .65rem .35rem .45rem; transform: rotate(-1.6deg); box-shadow: 2px 3px 0 var(--shade); max-width: 9.6rem; }
+.note:nth-child(even) { transform: rotate(1.4deg); }
+.note .sign { width: 2.3rem; height: 2.3rem; flex: none; }
+.note.new { animation: stick .35s ease-out; }
+.note.unknown span { font-size: 2rem; }
+@keyframes stick { from { transform: scale(1.7) rotate(8deg); opacity: 0; } }
+
+/* cards */
+.card { position: fixed; inset: 0; display: grid; place-items: center; padding: 3rem .6rem 1rem; z-index: 3; overflow-y: auto; touch-action: pan-y; }
+.card[hidden] { display: none; }
+#card-in { background: var(--cream); border: 4px solid var(--ink); border-radius: 1.4rem; padding: 1.5rem 1.8rem 1.6rem; width: fit-content; max-width: 31rem; box-shadow: 0 .5rem 0 var(--ink); position: relative; }
+#card-in.badge { display: grid; grid-template-columns: 11rem 1fr; gap: 1.6rem; align-items: center; max-width: 46rem; padding-top: 2.6rem; }
+#card-in.badge::before { content: ''; position: absolute; top: .8rem; left: 50%; width: 4rem; height: .85rem; margin-left: -2rem; border-radius: 1rem; background: var(--ink); }
+.photo { width: 100%; border: 4px solid var(--ink); border-radius: .5rem; }
+#card-in.slip { border-radius: .3rem; width: min(100%, 28rem); }
+#card-in.slip::before { content: ''; position: absolute; left: 1.2rem; right: 1.2rem; top: -.55rem; height: .7rem; background: radial-gradient(circle at .6rem 50%, var(--ink) .28rem, transparent .3rem) 0 0 / 1.2rem 100%; }
+h1 { font: 400 clamp(1.7rem, 5vw, 2.5rem)/1.02 'Bagel Fat One'; margin: 0 0 .6rem; text-wrap: balance; }
+p { margin: 0 0 .8rem; }
+.text ul { list-style: none; margin: 0 0 .9rem; padding: 0; }
+.badge li { padding-left: 1.3rem; position: relative; margin-bottom: .35rem; }
+.badge li::before { content: ''; position: absolute; left: 0; top: .42em; width: .7rem; height: .6rem; background: #d9a86b; border: 2px solid var(--ink); }
+.badge p:last-of-type { font-weight: 700; }
+.rows { display: grid; grid-template-columns: 1fr auto; margin: 0 0 1.2rem; }
+.rows > * { margin: 0; padding: .4rem 0; border-bottom: 2px dotted rgba(38, 48, 74, .4); }
+.rows dd { font-weight: 700; }
+.learned li { display: grid; grid-template-columns: 2.6rem 1fr auto; gap: .6rem; align-items: center; padding: .3rem .6rem .3rem .4rem; margin-bottom: .35rem; background: rgba(38, 48, 74, .07); border-radius: .5rem; }
+.learned .worked { background: #cbe8d2; }
+.learned .slip { background: var(--note); }
+.learned .sign { width: 2.4rem; height: 2.4rem; }
+.learned span { font-size: .92rem; }
+
+button { font: 700 1.1rem/1 'Familjen Grotesk Variable', system-ui, sans-serif; color: var(--cream); background: var(--red); border: 3px solid var(--ink); border-radius: .8rem; padding: .85rem 1.2rem; cursor: pointer; touch-action: manipulation; }
+button.quiet { background: none; color: var(--ink); }
+button:hover { filter: brightness(1.07); }
+button:active { transform: translateY(2px); }
+button:focus-visible { outline: 4px solid var(--purple); outline-offset: 3px; }
+.go { display: flex; gap: .7rem; flex-wrap: wrap; }
+#spin { position: fixed; right: max(1.2rem, env(safe-area-inset-right)); bottom: max(1.6rem, env(safe-area-inset-bottom)); width: 6rem; height: 6rem; border-radius: 50%; background: var(--purple); display: none; z-index: 2; }
+.corner { position: fixed; top: max(.5rem, env(safe-area-inset-top)); background: none; color: var(--ink); border: 0; padding: .6rem; font-size: .95rem; text-decoration: underline; z-index: 4; }
+#mute { right: .6rem; }
+#menu { left: .6rem; }
+[data-at='title'] #menu, [data-at='title'] #spin { display: none; }
+@media (pointer: coarse) { body[data-at='work'] #spin { display: block; } }
+
+/* narrow window: the notes get their own row */
+@media (max-width: 1240px) { .bar { height: 8.6rem; flex-direction: column; gap: .5rem; } .note { min-height: 2.9rem; } }
+/* phone held upright */
+@media (max-width: 699px) and (orientation: portrait) {
+  main { justify-content: flex-start; padding-top: 2.7rem; }
+  .bar { height: 12.6rem; justify-content: flex-start; padding: .5rem .4rem; }
+  .now { flex-wrap: wrap; justify-content: center; gap: .4rem .9rem; }
+  .day { font-size: 1.3rem; }
+  .plates > * { width: 1.9rem; height: 1.9rem; }
+  .tummy { font-size: .95rem; }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem .6rem; }
+  .note { font-size: 1.25rem; max-width: none; min-height: 2.5rem; }
+  .note .sign { width: 1.9rem; height: 1.9rem; }
+  #card-in { padding: 1.2rem; }
+  #card-in.badge { grid-template-columns: 1fr; gap: .8rem; padding-top: 2.2rem; }
+  .photo { width: 6rem; }
+  body { font-size: 1rem; }
+}
+/* phone held sideways */
+@media (max-height: 500px) and (orientation: landscape) {
+  .bar { height: 3.6rem; flex-direction: row; gap: .7rem; padding: 0 .4rem; }
+  .now { gap: .6rem; }
+  .day { font-size: 1.1rem; }
+  .plates > * { width: 1.4rem; height: 1.4rem; }
+  .boxes i { width: 1rem; height: .95rem; border-width: 2px; }
+  .tummy span { display: none; }
+  .tummy i { width: 3rem; height: .8rem; border-width: 2px; }
+  .notes { gap: .4rem; }
+  .note { font-size: 1rem; min-height: 2.2rem; padding: .2rem .4rem; max-width: 6.8rem; }
+  .note .sign { width: 1.5rem; height: 1.5rem; }
+  .note.unknown span { font-size: 1.4rem; }
+  .card { padding-top: .8rem; }
+  #card-in { padding: 1rem 1.3rem; }
+  #card-in.badge { grid-template-columns: 7rem 1fr; gap: 1rem; padding-top: 1.9rem; max-width: 40rem; font-size: .92rem; }
+  h1 { font-size: 1.6rem; }
+  #spin { bottom: 4.6rem; }
+  .learned li { padding: .1rem .5rem .1rem .3rem; margin-bottom: .25rem; }
+}
+@media (prefers-reduced-motion: reduce) { .note.new { animation: none; } }
