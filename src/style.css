@@ -60,12 +60,14 @@ button { font: 700 1.1rem/1 'Familjen Grotesk Variable', system-ui, sans-serif; 
 button.quiet { background: none; color: var(--ink); }
 button:hover { filter: brightness(1.07); }
 button:active { transform: translateY(2px); }
-button:focus-visible { outline: 4px solid var(--purple); outline-offset: 3px; }
+button:focus-visible, a:focus-visible { outline: 4px solid var(--purple); outline-offset: 3px; }
 .go { display: flex; gap: .7rem; flex-wrap: wrap; }
 #spin { position: fixed; right: max(1.2rem, env(safe-area-inset-right)); bottom: max(1.6rem, env(safe-area-inset-bottom)); width: 6rem; height: 6rem; border-radius: 50%; background: var(--purple); display: none; z-index: 2; }
 .corner { position: fixed; top: max(.5rem, env(safe-area-inset-top)); background: none; color: var(--ink); border: 0; padding: .6rem; font-size: .95rem; text-decoration: underline; z-index: 4; }
 #mute { right: .6rem; }
-#menu { left: .6rem; }
+#menu, #more { left: .6rem; }
+#more { font-weight: 700; line-height: 1; }
+[data-at='work'] #more { display: none; }
 [data-at='title'] #menu, [data-at='title'] #spin { display: none; }
 @media (pointer: coarse) { body[data-at='work'] #spin { display: block; } }
 
@@ -112,7 +114,7 @@ button:focus-visible { outline: 4px solid var(--purple); outline-offset: 3px; }
   #spin { width: 5.2rem; height: 5.2rem; right: max(1.1rem, env(safe-area-inset-right)); bottom: .7rem; }
   .card { padding-top: .8rem; }
   #card-in { padding: 1rem 1.3rem; }
-  #card-in.badge { grid-template-columns: 7rem 1fr; gap: 1rem; padding-top: 1.9rem; max-width: 40rem; font-size: .92rem; }
+  #card-in.badge { grid-template-columns: 7rem 1fr; gap: 1rem; padding-top: 1.9rem; max-width: min(40rem, 100vw - 14rem); font-size: .92rem; }
   h1 { font-size: 1.6rem; }
   .learned li { padding: .1rem .5rem .1rem .3rem; margin-bottom: .25rem; }
 }
