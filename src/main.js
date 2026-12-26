@@ -166,8 +166,8 @@ function frame(now) {
 const labelMute = () => { $('mute').textContent = data.quiet ? 'Unmute' : 'Mute'; };
 $('mute').onclick = e => { keep({ quiet: !data.quiet }); sound.quiet(data.quiet); sound.wake(); labelMute(); e.currentTarget.blur(); };
 $('menu').onclick = title;
-addEventListener('resize', () => { if (mode === 'demo' && (sim.S.rows > sim.S.cols) !== (shape() === 'tall')) title(); else resize(); });
 Promise.all([document.fonts.load("20px 'Bagel Fat One'"), document.fonts.load("20px 'Nanum Pen Script'")]).finally(() => {
   sound.quiet(data.quiet); labelMute(); title(); requestAnimationFrame(frame);
+  addEventListener('resize', () => { if (mode === 'demo' && (sim.S.rows > sim.S.cols) !== (shape() === 'tall')) title(); else resize(); });
   if (import.meta.env.DEV) window.robot = { get sim() { return sim; }, get run() { return run; }, get data() { return data; }, openDay, startDaily, startWeek, begin, load, title };
 });
